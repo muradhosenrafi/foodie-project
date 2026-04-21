@@ -1,0 +1,124 @@
+var swiper = new Swiper(".mySwiper", {
+    loop: true,
+    navigation: {
+        nextEl: "#next",
+        prevEl: "#prev",
+    },
+});
+const cartIcon = document.querySelector(".cart-icon")
+const cartTab = document.querySelector(".cart-tab")
+const closeBtn = document.querySelector(".close-btn")
+const cardList = document.querySelector(".card-list")
+const cartList = document.querySelector(".cart-list")
+const carttotal= document.querySelector(".cart-total")
+const cartvalue =document.querySelector(".cart-value")
+const hamburger=document.querySelector(".hamburger")
+const mobilemenu=document.querySelector(".mobile-menu")
+// const bars=document.querySelector('.fa-bars-staggered')
+
+cartIcon.addEventListener("click", () => cartTab.classList.add("cart-tab-active"));
+closeBtn.addEventListener("click", () => cartTab.classList.remove("cart-tab-active"));
+hamburger.addEventListener("click",()=> mobilemenu.classList.toggle('mobile-menu-active'));
+// hamburger.addEventListener("click",()=> bars.classList.toggle('fa-xmark'));
+let productlist = [];
+let cartproduct = [];
+const updatetotals=()=>{
+    let totalprice=0;
+    let totalquantity=0;
+    document.querySelectorAll(".item").forEach(item =>{
+        const quantity=parseInt(item.querySelector(".quantity-value").textContent);
+        const price=parseFloat(item.querySelector(".item-total").textContent.replace("$",""))
+        totalprice += price;
+        totalquantity+=quantity;
+    })
+    carttotal.textContent =`$${totalprice.toFixed(2)}`;
+    cartvalue.textContent=totalquantity;
+}
+const showcard = () => {
+    productlist.forEach(product => {
+        const ordercard = document.createElement('div');
+        ordercard.classList.add('order-card')
+
+        ordercard.innerHTML = `<div class="card-image">
+                        <img src="${product.image}">
+                        </div>
+                        <h4>${product.name}</h4>
+                        <h4 class="price">${product.price}</h4>
+                        <a href="#" class="btn card-btn">Add to Cart</a>`
+        cardList.appendChild(ordercard);
+        const cardBtn = ordercard.querySelector(".card-btn")
+        cardBtn.addEventListener("click", (e) => {
+            e.preventDefault()
+            addtocart(product)
+        })
+    })
+};
+
+const addtocart = (product) => {
+    const existingProduct = cartproduct.find(item => item.id === product.id);
+    if (existingProduct) {
+        alert("Item already in your cart!")
+        return;
+    }
+    cartproduct.push(product);
+    let quantity = 1;
+    let price = parseFloat(product.price.replace("$", ""))
+
+    const cartitem = document.createElement('div')
+    cartitem.classList.add('item');
+    cartitem.innerHTML = ` <div class="item-image">
+                            <img src="${product.image}">
+                            </div>
+                            <div class="detail">
+                            <h4>${product.name}</h4>
+                            <h4 class="item-total">${product.price}</h4>
+                            </div>
+                            <div class="flex">
+                            <a href="#" class="quantity-btn minus">
+                            <i class="fa-solid fa-minus"></i>
+                            </a>
+                            <h4 class="quantity-value">${quantity}</h4>
+                            <a href="#" class="quantity-btn plus">
+                            <i class="fa-solid fa-plus"></i></a>
+                            </div>`;
+    cartList.appendChild(cartitem);
+    updatetotals();
+    const plusbtn = cartitem.querySelector(".plus");
+    const minusbtn = cartitem.querySelector(".minus");
+    const quantityvalue = cartitem.querySelector(".quantity-value");
+    const itemtotal = cartitem.querySelector(".item-total")
+    plusbtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        quantity++;
+        quantityvalue.textContent = quantity;
+        itemtotal.textContent = `$${(price * quantity).toFixed(2)}`;
+         updatetotals();
+    })
+    minusbtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (quantity > 1) {
+            quantity--;
+            quantityvalue.textContent = quantity;
+            itemtotal.textContent = `$${(price * quantity).toFixed(2)}`;
+             updatetotals();
+        } else {
+            cartitem.classList.add("slide-out")
+            setTimeout(() => {
+                cartitem.remove()
+                cartproduct = cartproduct.filter(item => item.id !== product.id);
+                 updatetotals();
+            },300)
+        }
+    })
+}
+
+const initApp = () => {
+    fetch("products.json").then
+        (response => response.json()).then
+        (data => {
+            productlist = data;
+            showcard();
+        })
+};
+
+initApp();
